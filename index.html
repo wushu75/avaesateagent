@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ava — AI Receptionist for Estate Agents | CodeCatalyst</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,400&family=DM+Sans:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --coal:#0A0C0D;--ink:#101315;--slate:#161C20;--panel:#1C2228;
+  --gold:#C8A84B;--gold2:#E4C46A;--gold-dim:rgba(200,168,75,.1);--gold-b:rgba(200,168,75,.22);
+  --cream:#F4EFE6;--silver:#8A9BB0;--muted:#4A5568;
+  --green:#2ECC71;--green-dim:rgba(46,204,113,.1);--green-b:rgba(46,204,113,.2);
+  --red:#E74C3C;--red-dim:rgba(231,76,60,.08);--red-b:rgba(231,76,60,.2);
+  --stripe:#635BFF;--stripe-dim:rgba(99,91,255,.1);--stripe-b:rgba(99,91,255,.25);
+  --rule:rgba(255,255,255,.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--coal);color:var(--cream);
+  overflow-x:hidden;
+  background-image:
+    radial-gradient(ellipse 50% 40% at 85% 15%,rgba(200,168,75,.07) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 50% at 10% 85%,rgba(200,168,75,.04) 0%,transparent 60%);
+}
+
+/* HEADER */
+header{
+  padding:18px 48px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--rule);
+  position:relative;z-index:10;
+}
+.hdr-left{display:flex;align-items:center;gap:14px;}
+.cc-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--slate);border:1px solid var(--gold-b);
+  display:flex;align-items:center;justify-content:center;
+}
+.cc-name{font-size:13px;font-weight:300;color:rgba(244,239,230,.4);letter-spacing:.05em;}
+.cc-name span{color:var(--gold);}
+.hdr-sep{width:1px;height:18px;background:var(--rule);}
+.ava-brand{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:400;color:var(--cream);letter-spacing:.02em;
+}
+.estate-tag{
+  padding:3px 10px;border-radius:100px;
+  background:var(--gold-dim);border:1px solid var(--gold-b);
+  font-size:10px;font-weight:300;color:var(--gold);letter-spacing:.1em;text-transform:uppercase;
+}
+.hdr-right{display:flex;align-items:center;gap:10px;}
+.demo-tag{
+  padding:4px 12px;border-radius:100px;
+  background:rgba(255,255,255,.04);border:1px solid var(--rule);
+  font-size:11px;font-weight:300;color:var(--silver);letter-spacing:.06em;
+}
+.live-dot{
+  display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 8px var(--gold);
+  margin-right:5px;animation:glow 2s infinite;
+}
+@keyframes glow{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+/* MAIN LAYOUT */
+.wrap{
+  max-width:1120px;margin:0 auto;
+  padding:44px 48px;
+  display:grid;
+  grid-template-columns:360px 1fr;
+  gap:36px;
+  align-items:start;
+  position:relative;z-index:1;
+}
+
+/* LEFT — SCENARIO PICKER */
+.picker{}
+.eyebrow{
+  font-size:10px;font-weight:400;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--gold);
+  margin-bottom:10px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'';width:16px;height:1px;background:var(--gold);}
+.page-h{
+  font-family:'Cormorant Garamond',serif;
+  font-size:30px;font-weight:400;color:var(--cream);
+  line-height:1.1;letter-spacing:-.01em;margin-bottom:8px;
+}
+.page-h em{font-style:italic;color:var(--gold);}
+.page-sub{font-size:13px;font-weight:300;color:var(--muted);line-height:1.75;margin-bottom:24px;}
+
+.scenarios{display:flex;flex-direction:column;gap:9px;margin-bottom:22px;}
+.scenario{
+  padding:15px 16px;
+  background:var(--panel);border:1px solid var(--rule);
+  border-radius:12px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.scenario:hover{border-color:var(--gold-b);background:var(--gold-dim);}
+.scenario.sel{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 0 1px var(--gold-b);}
+.sc-icon{
+  width:36px;height:36px;border-radius:9px;background:var(--slate);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;transition:background .2s;
+}
+.scenario.sel .sc-icon{background:rgba(200,168,75,.15);}
+.sc-body{flex:1;}
+.sc-title{font-size:13px;font-weight:500;color:var(--cream);margin-bottom:2px;}
+.sc-desc{font-size:11px;font-weight:300;color:var(--muted);line-height:1.5;}
+.sc-tag{
+  display:inline-block;margin-top:6px;padding:2px 8px;border-radius:100px;
+  font-size:10px;font-weight:400;letter-spacing:.06em;
+  background:var(--gold-dim);border:1px solid var(--gold-b);color:var(--gold);
+}
+
+/* CALLER FORM */
+.caller-form{
+  background:var(--panel);border:1px solid var(--rule);border-radius:13px;
+  padding:18px;margin-bottom:14px;
+}
+.form-title{font-size:10px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-label{font-size:10px;font-weight:300;color:var(--muted);letter-spacing:.06em;}
+.fi{
+  padding:8px 11px;background:var(--slate);border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--cream);
+  outline:none;transition:border-color .2s;width:100%;
+}
+.fi:focus{border-color:var(--gold-b);}
+.fs{
+  padding:8px 11px;background:var(--slate);border:1px solid rgba(255,255,255,.07);
+  border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--cream);
+  outline:none;width:100%;
+}
+
+.call-btn{
+  width:100%;padding:13px;background:var(--gold);border:none;border-radius:10px;
+  font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;color:var(--coal);
+  letter-spacing:.04em;cursor:pointer;transition:all .25s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 20px rgba(200,168,75,.25);
+}
+.call-btn:hover{background:var(--gold2);box-shadow:0 4px 32px rgba(200,168,75,.4);transform:translateY(-1px);}
+.call-btn:disabled{opacity:.5;cursor:not-allowed;transform:none;box-shadow:none;}
+
+.reset-btn{
+  width:100%;padding:10px;margin-top:9px;
+  background:transparent;border:1px solid rgba(255,255,255,.07);border-radius:8px;
+  font-family:'DM Sans',sans-serif;font-size:12px;font-weight:300;color:var(--muted);
+  cursor:pointer;transition:all .2s;display:none;
+}
+.reset-btn:hover{border-color:rgba(255,255,255,.15);color:var(--cream);}
+
+/* PHONE */
+.phone-col{display:flex;flex-direction:column;gap:18px;}
+.phone-wrap{display:flex;justify-content:center;}
+.phone{
+  width:290px;
+  background:var(--panel);border-radius:42px;padding:16px;
+  border:1px solid rgba(255,255,255,.09);
+  box-shadow:
+    0 40px 80px rgba(0,0,0,.6),
+    0 0 0 1px rgba(200,168,75,.08),
+    inset 0 1px 0 rgba(255,255,255,.04);
+  transition:box-shadow .5s;
+}
+.phone.ringing{box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 0 1px rgba(200,168,75,.3),0 0 40px rgba(200,168,75,.15),inset 0 1px 0 rgba(255,255,255,.04);}
+.phone-notch{width:70px;height:5px;border-radius:3px;background:var(--ink);margin:0 auto 12px;}
+.screen{
+  background:var(--ink);border-radius:30px;padding:18px 15px;
+  min-height:490px;display:flex;flex-direction:column;
+}
+.phone-status{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.phone-time{font-size:12px;font-weight:400;color:var(--muted);}
+.phone-icons{display:flex;gap:4px;}
+.pi{width:13px;height:7px;border-radius:2px;background:rgba(255,255,255,.2);}
+
+/* IDLE */
+.scr-idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;}
+.idle-icon{width:60px;height:60px;border-radius:50%;background:var(--slate);display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 0 0 8px rgba(255,255,255,.03);}
+.idle-text{font-size:12px;font-weight:300;color:var(--muted);line-height:1.6;}
+
+/* RINGING */
+.scr-ring{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.ring-av{
+  width:78px;height:78px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:28px;color:var(--coal);
+  margin:0 auto 12px;position:relative;
+}
+.ring-av::before{content:'';position:absolute;inset:-10px;border-radius:50%;border:1px solid rgba(200,168,75,.3);animation:ringX 1.5s ease-out infinite;}
+.ring-av::after{content:'';position:absolute;inset:-20px;border-radius:50%;border:1px solid rgba(200,168,75,.15);animation:ringX 1.5s ease-out infinite .4s;}
+@keyframes ringX{0%{transform:scale(.95);opacity:.7;}100%{transform:scale(1.2);opacity:0;}}
+.ring-name{font-size:20px;font-weight:400;color:var(--cream);margin-bottom:3px;}
+.ring-status{font-size:11px;font-weight:300;color:var(--gold);letter-spacing:.08em;text-transform:uppercase;}
+
+/* ACTIVE */
+.scr-active{flex:1;display:none;flex-direction:column;}
+.call-hdr{text-align:center;padding-bottom:12px;border-bottom:1px solid var(--rule);margin-bottom:12px;}
+.call-av{
+  width:48px;height:48px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--coal);font-weight:500;
+  margin:0 auto 7px;animation:callP 3s ease-in-out infinite;
+}
+@keyframes callP{0%,100%{box-shadow:0 0 0 0 rgba(200,168,75,.3);}50%{box-shadow:0 0 0 10px rgba(200,168,75,0);}}
+.call-name{font-size:15px;font-weight:400;color:var(--cream);margin-bottom:2px;}
+.call-timer{font-size:11px;font-weight:300;color:var(--gold);letter-spacing:.06em;}
+.transcript{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding-right:3px;scroll-behavior:smooth;}
+.transcript::-webkit-scrollbar{width:3px;}
+.transcript::-webkit-scrollbar-thumb{background:var(--slate);border-radius:2px;}
+.msg{display:flex;gap:7px;align-items:flex-end;}
+.msg-ava{flex-direction:row;}
+.msg-caller{flex-direction:row-reverse;}
+.mavatar{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;}
+.mavatar.ava{background:linear-gradient(135deg,var(--gold),var(--gold2));color:var(--coal);}
+.mavatar.caller{background:var(--slate);color:var(--silver);}
+.bubble{max-width:84%;padding:8px 11px;font-size:12px;font-weight:300;line-height:1.55;border-radius:4px;}
+.bava{background:rgba(200,168,75,.1);border:1px solid rgba(200,168,75,.2);border-radius:0 10px 10px 10px;color:var(--cream);}
+.bcaller{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);border-radius:10px 0 10px 10px;color:var(--silver);}
+.typing-b{background:rgba(200,168,75,.08);border:1px solid rgba(200,168,75,.15);border-radius:0 10px 10px 10px;padding:9px 13px;display:inline-flex;gap:4px;align-items:center;}
+.td{width:5px;height:5px;border-radius:50%;background:var(--gold);opacity:.4;animation:tb 1.2s ease-in-out infinite;}
+.td:nth-child(2){animation-delay:.2s;}
+.td:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-4px);opacity:1;}}
+.call-actions{display:flex;justify-content:center;gap:14px;padding-top:12px;margin-top:auto;border-top:1px solid var(--rule);}
+.cbtn{width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .2s;}
+.cbtn-end{background:#E74C3C;}
+.cbtn-mute{background:var(--slate);}
+
+/* DONE */
+.scr-done{flex:1;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:8px;}
+.done-check{width:52px;height:52px;border-radius:50%;background:var(--gold-dim);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 0 24px rgba(200,168,75,.3);animation:pop .5s ease both;}
+@keyframes pop{from{transform:scale(.5);opacity:0;}to{transform:scale(1);opacity:1;}}
+.done-title{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:var(--cream);}
+.done-items{display:flex;flex-direction:column;gap:5px;width:100%;}
+.di{display:flex;align-items:center;gap:7px;padding:7px 10px;background:var(--slate);border-radius:7px;font-size:11px;font-weight:300;color:var(--silver);text-align:left;}
+.di-icon{font-size:12px;flex-shrink:0;}
+
+/* RIGHT PANEL */
+.right-panel{display:flex;flex-direction:column;gap:16px;position:sticky;top:20px;}
+.feed-label{font-size:10px;font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px;display:flex;align-items:center;gap:7px;}
+.feed-label::before{content:'';width:14px;height:1px;background:var(--gold);}
+
+/* CRM CARD */
+.crm-card{background:var(--panel);border:1px solid var(--rule);border-radius:13px;overflow:hidden;transition:border-color .4s;}
+.crm-card.active{border-color:var(--gold-b);}
+.card-hdr{padding:12px 16px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:9px;}
+.chdr-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);transition:all .3s;}
+.crm-card.active .chdr-dot{background:var(--gold);box-shadow:0 0 8px var(--gold);animation:glow 2s infinite;}
+.chdr-title{font-size:12px;font-weight:400;color:var(--silver);letter-spacing:.04em;}
+.chdr-status{margin-left:auto;font-size:10px;color:var(--muted);letter-spacing:.06em;}
+.crm-card.active .chdr-status{color:var(--gold);}
+.card-body{padding:15px 16px;}
+.cf{margin-bottom:9px;}
+.cf:last-child{margin-bottom:0;}
+.cf-label{font-size:9px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
+.cf-val{font-size:13px;font-weight:300;color:var(--muted);padding:7px 10px;background:var(--slate);border:1px solid rgba(255,255,255,.05);border-radius:7px;min-height:30px;transition:all .4s;}
+.cf-val.filled{color:var(--cream);border-color:var(--gold-b);background:rgba(200,168,75,.06);}
+.cf-val.booked{color:var(--gold);border-color:var(--gold);background:var(--gold-dim);font-weight:400;}
+
+/* STRIPE CARD */
+.stripe-card{background:var(--panel);border:1px solid var(--rule);border-radius:13px;overflow:hidden;transition:border-color .4s;}
+.stripe-card.active{border-color:var(--stripe-b);}
+.stripe-card .chdr-dot{background:var(--muted);}
+.stripe-card.active .chdr-dot{background:var(--stripe);box-shadow:0 0 8px var(--stripe);}
+.stripe-card.active .chdr-status{color:var(--stripe);}
+.stripe-amount{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:400;color:var(--muted);margin-bottom:4px;transition:color .4s;}
+.stripe-card.active .stripe-amount{color:var(--cream);}
+.stripe-desc{font-size:12px;font-weight:300;color:var(--muted);margin-bottom:12px;}
+.stripe-link{display:flex;align-items:center;gap:7px;padding:9px 12px;background:var(--stripe-dim);border:1px solid rgba(99,91,255,.15);border-radius:8px;font-size:12px;font-weight:300;color:var(--muted);transition:all .4s;}
+.stripe-card.active .stripe-link{color:var(--cream);border-color:var(--stripe-b);}
+
+/* SMS */
+.sms-card{background:var(--panel);border:1px solid var(--rule);border-radius:13px;overflow:hidden;display:none;}
+.sms-card.show{display:block;animation:fadeUp .4s ease both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);}}
+.sms-hdr{padding:12px 16px;background:rgba(46,204,113,.06);border-bottom:1px solid rgba(46,204,113,.15);display:flex;align-items:center;gap:8px;}
+.sms-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);}
+.sms-label{font-size:12px;font-weight:400;color:var(--green);letter-spacing:.04em;}
+.sms-time{margin-left:auto;font-size:10px;color:var(--muted);}
+.sms-body{padding:13px 16px;font-size:12px;font-weight:300;color:var(--silver);line-height:1.7;}
+.sms-body strong{color:var(--cream);font-weight:400;}
+
+/* EVENT LOG */
+.event-log{background:var(--panel);border:1px solid var(--rule);border-radius:13px;padding:15px 16px;}
+.ev-list{display:flex;flex-direction:column;gap:7px;margin-top:10px;}
+.ev{display:flex;align-items:center;gap:9px;opacity:.25;transition:opacity .4s;}
+.ev.fired{opacity:1;}
+.ev-dot{width:6px;height:6px;border-radius:50%;background:var(--muted);flex-shrink:0;transition:background .4s;}
+.ev.fired .ev-dot{background:var(--gold);}
+.ev-text{font-size:12px;font-weight:300;color:var(--muted);}
+.ev.fired .ev-text{color:var(--cream);}
+.ev-time{margin-left:auto;font-size:10px;color:var(--gold);opacity:0;transition:opacity .4s;}
+.ev.fired .ev-time{opacity:1;}
+
+@media(max-width:900px){
+  header,.wrap{padding-left:20px;padding-right:20px;}
+  .wrap{grid-template-columns:1fr;gap:24px;}
+  .right-panel{position:static;}
+  .phone{width:100%;max-width:320px;}
+  .phone-wrap{justify-content:center;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-left">
+    <a href="https://codecatalyst.uk" style="text-decoration:none;display:flex;align-items:center;gap:8px;">
+      <div class="cc-mark">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M7 1.5C3.96 1.5 1.5 3.96 1.5 7C1.5 10.04 3.96 12.5 7 12.5C8.58 12.5 10 11.82 11 10.74" stroke="#C8A84B" stroke-width="1.3" stroke-linecap="round" fill="none"/>
+          <circle cx="11.5" cy="3" r="1.6" fill="#C8A84B"/>
+          <path d="M5.5 7L6.8 8.3L9.2 5.7" stroke="#C8A84B" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <span class="cc-name">Code<span>Catalyst</span></span>
+    </a>
+    <div class="hdr-sep"></div>
+    <span class="ava-brand">Ava</span>
+    <span class="estate-tag">Estate Agents</span>
+  </div>
+  <div class="hdr-right">
+    <span class="demo-tag"><span class="live-dot"></span>Interactive Demo</span>
+    <span style="font-size:11px;font-weight:300;color:var(--muted);">Hartley &amp; Co · London</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LEFT -->
+  <div class="picker">
+    <div class="eyebrow">Choose a scenario</div>
+    <h1 class="page-h">Ava. Your agency's<br><em>most reliable</em> voice.</h1>
+    <p class="page-sub">Ava answers every call, books viewings directly into your property management system, collects fees via Stripe, and handles complaints automatically. 24/7. In any language.</p>
+
+    <div class="scenarios">
+      <div class="scenario sel" id="s1" onclick="sel(1)">
+        <div class="sc-icon">🏠</div>
+        <div class="sc-body">
+          <div class="sc-title">Viewing booking — buyer</div>
+          <div class="sc-desc">Buyer calls about a 3-bed on Rightmove. Ava checks live diary, books viewing, collects holding deposit via Stripe.</div>
+          <span class="sc-tag">CRM + Stripe</span>
+        </div>
+      </div>
+      <div class="scenario" id="s2" onclick="sel(2)">
+        <div class="sc-icon">🔑</div>
+        <div class="sc-body">
+          <div class="sc-title">Lettings — tenant enquiry</div>
+          <div class="sc-desc">Tenant enquires about a 2-bed rental. Ava qualifies requirements, books viewing, takes referencing fee payment.</div>
+          <span class="sc-tag">Lettings + Stripe</span>
+        </div>
+      </div>
+      <div class="scenario" id="s3" onclick="sel(3)">
+        <div class="sc-icon">📊</div>
+        <div class="sc-body">
+          <div class="sc-title">Vendor — valuation request</div>
+          <div class="sc-desc">Homeowner wants to sell. Ava captures full property details and books a valuation with the right negotiator.</div>
+          <span class="sc-tag">High value lead</span>
+        </div>
+      </div>
+      <div class="scenario" id="s4" onclick="sel(4)">
+        <div class="sc-icon">🛡️</div>
+        <div class="sc-body">
+          <div class="sc-title">Complaint — RightsGuard escalation</div>
+          <div class="sc-desc">Tenant raises a maintenance complaint. Ava creates a RightsGuard case automatically with full details.</div>
+          <span class="sc-tag">RRA 2025 compliant</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="caller-form">
+      <div class="form-title">Caller details</div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Caller name</div>
+          <input class="fi" id="f-name" value="Sarah Chen" placeholder="Caller name"/>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Negotiator</div>
+          <select class="fs" id="f-neg">
+            <option>James K.</option>
+            <option>Sarah M.</option>
+            <option>Tom R.</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <div class="form-label">Property interest</div>
+        <select class="fs" id="f-prop">
+          <option>3-bed terrace, Pembridge Rd W11</option>
+          <option>2-bed flat, Ladbroke Grove W10</option>
+          <option>4-bed house, Notting Hill Gate W11</option>
+          <option>1-bed flat, Portobello Rd W11</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="call-btn" id="call-btn" onclick="startCall()">
+      <span style="font-size:18px;">📞</span> Start Call Demo
+    </button>
+    <button class="reset-btn" id="reset-btn" onclick="resetDemo()">↺ Reset — try another scenario</button>
+  </div>
+
+  <!-- PHONE + RIGHT PANEL -->
+  <div class="phone-col">
+
+    <!-- PHONE -->
+    <div class="phone-wrap">
+      <div class="phone" id="phone">
+        <div class="phone-notch"></div>
+        <div class="screen">
+          <div class="phone-status">
+            <span class="phone-time" id="ptime">9:14 AM</span>
+            <div class="phone-icons"><div class="pi"></div><div class="pi"></div></div>
+          </div>
+
+          <div class="scr-idle" id="scr-idle">
+            <div class="idle-icon">📞</div>
+            <div class="idle-text">Select a scenario<br>and press <strong style="color:var(--gold)">Start Call Demo</strong></div>
+          </div>
+
+          <div class="scr-ring" id="scr-ring">
+            <div class="ring-av">A</div>
+            <div class="ring-name">Ava</div>
+            <div class="ring-status">Connecting…</div>
+          </div>
+
+          <div class="scr-active" id="scr-active">
+            <div class="call-hdr">
+              <div class="call-av">A</div>
+              <div class="call-name">Ava</div>
+              <div class="call-timer" id="timer">Active call · 00:00</div>
+            </div>
+            <div class="transcript" id="transcript"></div>
+            <div class="call-actions">
+              <button class="cbtn cbtn-mute">🔇</button>
+              <button class="cbtn cbtn-end" onclick="endCall()">📵</button>
+            </div>
+          </div>
+
+          <div class="scr-done" id="scr-done">
+            <div class="done-check">✓</div>
+            <div class="done-title">Call complete</div>
+            <div class="done-items" id="done-items"></div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div>
+        <div class="feed-label">Live system activity</div>
+      </div>
+
+      <!-- CRM -->
+      <div class="crm-card" id="crm-card">
+        <div class="card-hdr">
+          <div class="chdr-dot"></div>
+          <span class="chdr-title">Property Management System</span>
+          <span class="chdr-status" id="crm-status">Standby</span>
+        </div>
+        <div class="card-body">
+          <div class="cf"><div class="cf-label">Caller</div><div class="cf-val" id="crm-caller">—</div></div>
+          <div class="cf"><div class="cf-label">Property</div><div class="cf-val" id="crm-prop">—</div></div>
+          <div class="cf"><div class="cf-label">Availability checked</div><div class="cf-val" id="crm-avail">—</div></div>
+          <div class="cf"><div class="cf-label">Booking</div><div class="cf-val" id="crm-booking">—</div></div>
+        </div>
+      </div>
+
+      <!-- STRIPE -->
+      <div class="stripe-card" id="stripe-card">
+        <div class="card-hdr">
+          <div class="chdr-dot"></div>
+          <span class="chdr-title">Stripe — Payment</span>
+          <span class="chdr-status" id="stripe-status">Standby</span>
+        </div>
+        <div class="card-body">
+          <div class="stripe-amount" id="stripe-amount">£0.00</div>
+          <div class="stripe-desc" id="stripe-desc">Awaiting booking confirmation</div>
+          <div class="stripe-link" id="stripe-link">
+            <span style="font-size:13px;">🔗</span>
+            <span id="stripe-link-text">Payment link will appear here</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SMS -->
+      <div class="sms-card" id="sms-card">
+        <div class="sms-hdr">
+          <div class="sms-dot"></div>
+          <span class="sms-label">SMS sent to caller</span>
+          <span class="sms-time">Just now</span>
+        </div>
+        <div class="sms-body" id="sms-body"></div>
+      </div>
+
+      <!-- EVENT LOG -->
+      <div class="event-log">
+        <div class="feed-label" style="margin-bottom:0;">Activity log</div>
+        <div class="ev-list">
+          <div class="ev" id="ev1"><div class="ev-dot"></div><div class="ev-text">Call received</div><div class="ev-time">—</div></div>
+          <div class="ev" id="ev2"><div class="ev-dot"></div><div class="ev-text" id="ev2-text">Caller identified</div><div class="ev-time">—</div></div>
+          <div class="ev" id="ev3"><div class="ev-dot"></div><div class="ev-text" id="ev3-text">Diary availability checked</div><div class="ev-time">—</div></div>
+          <div class="ev" id="ev4"><div class="ev-dot"></div><div class="ev-text" id="ev4-text">Booking written to system</div><div class="ev-time">—</div></div>
+          <div class="ev" id="ev5"><div class="ev-dot"></div><div class="ev-text" id="ev5-text">Stripe payment link generated</div><div class="ev-time">—</div></div>
+          <div class="ev" id="ev6"><div class="ev-dot"></div><div class="ev-text">SMS confirmation sent</div><div class="ev-time">—</div></div>
+          <div class="ev" id="ev7"><div class="ev-dot"></div><div class="ev-text">Call transcript logged</div><div class="ev-time">—</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+let curScenario = 1;
+let isRunning = false;
+let timerInt = null;
+let secs = 0;
+
+// ── SCENARIOS ──────────────────────────────────────────────────
+const SCENARIOS = {
+  1: {
+    evLabels: ['Call received','Buyer identified','Diary availability checked','Viewing booked to CRM','Stripe holding deposit generated','SMS confirmation sent','Call transcript logged'],
+    stripe: { amount: '£500.00', desc: 'Holding deposit — viewing reservation' },
+    smsBuilder: (name, prop, neg) =>
+      `<strong>Viewing confirmed</strong><br>${prop}<br>Saturday 10:30am · ${neg}<br><br>Holding deposit: <strong>pay.stripe.com/hartley-${rand()}</strong><br><strong>Hartley &amp; Co</strong>`,
+    doneItems: (name, prop) => [
+      {icon:'📅', text:`Viewing booked — ${prop} · Saturday 10:30am`},
+      {icon:'💳', text:`Stripe holding deposit link sent — £500`},
+      {icon:'📱', text:`SMS confirmation sent to ${name}`},
+      {icon:'📋', text:`Lead written to property management system`},
+      {icon:'📝', text:`Call transcript logged`},
+    ],
+    steps: (name, prop, neg) => [
+      {who:'ava', text:`Good morning, thank you for calling Hartley &amp; Co. This is Ava, your AI receptionist. How can I help you today?`, delay:800, ev:'ev1'},
+      {who:'caller', text:`Hi, I saw a 3-bed terrace on Rightmove — ${prop} — and I'd love to arrange a viewing please.`, delay:2400},
+      {who:'ava', text:`Of course — that's a lovely property. Let me check the viewing diary for you now…`, delay:4200, ev:'ev2', crm:'check'},
+      {who:'ava', text:`I have availability this Saturday at 10:30am, or Tuesday at 2pm. Which would work for you?`, delay:7000, crmAvail:true},
+      {who:'caller', text:`Saturday at 10:30 would be perfect, thank you.`, delay:9500},
+      {who:'ava', text:`Brilliant — I'm booking that in for you now. That's Saturday at 10:30am for ${prop}, with ${neg}. One moment…`, delay:11500, ev:'ev3', booking:true},
+      {who:'ava', text:`Done — your viewing is confirmed. I'm just generating a holding deposit link for you now — this reserves the slot.`, delay:14000, ev:'ev4', stripe:true},
+      {who:'ava', text:`You'll receive a text with a secure £500 holding deposit link. Is there anything else I can help with?`, delay:16500, ev:'ev5', sms:true},
+      {who:'caller', text:`No, that's wonderful. Thank you so much!`, delay:19000},
+      {who:'ava', text:`Lovely — we look forward to seeing you on Saturday, ${name}. Have a great day. Goodbye!`, delay:20800, ev:'ev6', end:true},
+    ],
+  },
+  2: {
+    evLabels: ['Call received','Tenant requirements noted','Rental availability checked','Viewing booked to CRM','Stripe referencing fee generated','SMS confirmation sent','Call transcript logged'],
+    stripe: { amount: '£150.00', desc: 'Referencing fee — tenancy application' },
+    smsBuilder: (name, prop, neg) =>
+      `<strong>Rental viewing confirmed</strong><br>${prop}<br>Thursday 3:00pm · ${neg}<br><br>Referencing fee: <strong>pay.stripe.com/hartley-${rand()}</strong><br><strong>Hartley &amp; Co Lettings</strong>`,
+    doneItems: (name, prop) => [
+      {icon:'🔑', text:`Lettings viewing booked — ${prop} · Thursday 3:00pm`},
+      {icon:'💳', text:`Stripe referencing fee link sent — £150`},
+      {icon:'📱', text:`SMS sent to ${name}`},
+      {icon:'📋', text:`Tenant record created in lettings system`},
+      {icon:'📝', text:`Call transcript logged`},
+    ],
+    steps: (name, prop, neg) => [
+      {who:'ava', text:`Good afternoon, Hartley &amp; Co, Ava speaking. How can I help?`, delay:800, ev:'ev1'},
+      {who:'caller', text:`Hi, I'm looking to rent — I saw your 2-bed flat on Zoopla and wanted to arrange a viewing if possible.`, delay:2600},
+      {who:'ava', text:`Absolutely — happy to help with that. Can I just take a few details? Do you have a budget in mind and when are you looking to move?`, delay:4500, ev:'ev2'},
+      {who:'caller', text:`Budget is up to £2,500 a month, and I'm looking to move next month ideally.`, delay:7000},
+      {who:'ava', text:`Perfect — that property is well within your budget. Let me check viewing availability now…`, delay:8800, crm:'check'},
+      {who:'ava', text:`I can offer you this Thursday at 3pm or Friday at 11am. Which suits you best?`, delay:11500, crmAvail:true, ev:'ev3'},
+      {who:'caller', text:`Thursday at 3 works perfectly for me.`, delay:13800},
+      {who:'ava', text:`Thursday at 3pm confirmed. I'll also send you a referencing fee link — £150 — which gets the application process started. One moment…`, delay:15800, booking:true, ev:'ev4', stripe:true},
+      {who:'ava', text:`All done. You'll receive an SMS with the payment link and viewing confirmation shortly.`, delay:18500, ev:'ev5', sms:true},
+      {who:'caller', text:`Perfect, thanks very much.`, delay:20500},
+      {who:'ava', text:`You're very welcome ${name}. See you Thursday. Goodbye!`, delay:22000, ev:'ev6', end:true},
+    ],
+  },
+  3: {
+    evLabels: ['Call received','Vendor details captured','Property details noted','Valuation booked to CRM','Lead marked high priority','Negotiator alerted by SMS','Call transcript logged'],
+    stripe: null,
+    smsBuilder: (name, prop, neg) =>
+      `<strong>Valuation booked</strong><br>${name} · ${prop}<br>Wednesday 11:00am · ${neg}<br><br>High value instruction lead.<br><strong>Hartley &amp; Co</strong>`,
+    doneItems: (name, prop) => [
+      {icon:'📊', text:`Valuation booked — Wednesday 11:00am · ${prop}`},
+      {icon:'⭐', text:`Lead marked high priority — instruction opportunity`},
+      {icon:'📱', text:`${name}'s negotiator alerted by SMS`},
+      {icon:'📋', text:`Vendor record created in property system`},
+      {icon:'📝', text:`Full call details logged`},
+    ],
+    steps: (name, prop, neg) => [
+      {who:'ava', text:`Good morning, Hartley &amp; Co, Ava speaking. How can I help you today?`, delay:800, ev:'ev1'},
+      {who:'caller', text:`Hi, I'm thinking of selling my property and wanted to get a valuation done. Can you arrange that?`, delay:2500},
+      {who:'ava', text:`Of course — I'd be delighted to help arrange that for you. Could I take the property address please?`, delay:4400, ev:'ev2'},
+      {who:'caller', text:`It's ${prop}.`, delay:6500},
+      {who:'ava', text:`Lovely area. And roughly how many bedrooms does the property have?`, delay:8200, crm:'check', ev:'ev3'},
+      {who:'caller', text:`It's a 3-bedroom terrace, been in the family for years.`, delay:10200},
+      {who:'ava', text:`That sounds like a wonderful property. I'm booking a valuation for you now with ${neg}, who specialises in that area. I have Wednesday at 11am available — does that suit?`, delay:12200},
+      {who:'caller', text:`Wednesday at 11 is perfect.`, delay:14800},
+      {who:'ava', text:`Excellent — that's confirmed. ${neg} will come prepared with a full market analysis for your area. You'll receive a confirmation shortly.`, delay:16500, booking:true, ev:'ev4', stripe:false, sms:true, ev2:'ev5'},
+      {who:'caller', text:`That's brilliant, thank you.`, delay:19500},
+      {who:'ava', text:`You're very welcome ${name}. We look forward to seeing you Wednesday. Have a wonderful day. Goodbye!`, delay:21200, ev:'ev6', end:true},
+    ],
+  },
+  4: {
+    evLabels: ['Call received','Complaint details captured','RightsGuard case created','Case reference issued','Practice manager alerted','SMS confirmation sent','Call transcript logged to RightsGuard'],
+    stripe: null,
+    smsBuilder: (name) =>
+      `<strong>Complaint received</strong><br>Reference: RG-2026-0089<br>RightsGuard case created<br><br>Our property manager will contact you within 24 hours.<br><strong>Hartley &amp; Co</strong>`,
+    doneItems: (name) => [
+      {icon:'🛡️', text:`RightsGuard case RG-2026-0089 created`},
+      {icon:'📱', text:`SMS confirmation sent to ${name}`},
+      {icon:'📋', text:`Property manager alerted immediately`},
+      {icon:'⏰', text:`8-week TPO deadline tracking started`},
+      {icon:'📝', text:`Full transcript logged to RightsGuard`},
+    ],
+    steps: (name, prop, neg) => [
+      {who:'ava', text:`Good afternoon, Hartley &amp; Co. This is Ava, how can I help?`, delay:800, ev:'ev1'},
+      {who:'caller', text:`I'm a tenant at one of your managed properties and I've been waiting 3 weeks for a boiler repair. Nobody is getting back to me. I want to make a formal complaint.`, delay:2800},
+      {who:'ava', text:`I'm very sorry to hear that ${name} — that's absolutely not the standard of service we want to provide. I'm taking this seriously and raising a formal complaint right now.`, delay:5800, ev:'ev2', crm:'complaint'},
+      {who:'ava', text:`I've created a formal complaint case — your reference is RG-2026-0089. Our property manager will contact you within 24 hours. Under the Property Ombudsman code you'll receive a full response within 8 weeks.`, delay:9000, ev:'ev3', booking:true, ev2:'ev4'},
+      {who:'ava', text:`You'll receive a text confirmation with your case reference shortly. Is there anything else I can note down for the case?`, delay:12500, sms:true, ev3:'ev5'},
+      {who:'caller', text:`No, I just want this sorted. Thank you for taking it seriously.`, delay:15500},
+      {who:'ava', text:`Absolutely, ${name}. This will be dealt with properly. You'll hear from our property manager by tomorrow. Goodbye.`, delay:17500, ev:'ev6', end:true},
+    ],
+  },
+};
+
+function rand(){ return Math.random().toString(36).substr(2,8); }
+function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
+function getTime(){
+  const n=new Date();
+  return `${n.getHours()}:${n.getMinutes().toString().padStart(2,'0')}:${n.getSeconds().toString().padStart(2,'0')}`;
+}
+
+// ── SELECT SCENARIO ────────────────────────────────────────────
+function sel(n){
+  if(isRunning) return;
+  curScenario = n;
+  document.querySelectorAll('.scenario').forEach(s=>s.classList.remove('sel'));
+  document.getElementById('s'+n).classList.add('sel');
+  // Update event log labels
+  const sc = SCENARIOS[n];
+  sc.evLabels.forEach((lbl,i) => {
+    const el = document.getElementById('ev'+(i+1));
+    if(el) el.querySelector('.ev-text').textContent = lbl;
+  });
+}
+
+// ── FIRE EVENT ─────────────────────────────────────────────────
+function fireEv(id){
+  if(!id) return;
+  const el = document.getElementById(id);
+  if(!el) return;
+  el.classList.add('fired');
+  el.querySelector('.ev-time').textContent = getTime();
+}
+
+// ── ADD MESSAGE ────────────────────────────────────────────────
+function addMsg(who, text, name){
+  const finalText = text.replace(/\[NAME\]/g, name);
+  const t = document.getElementById('transcript');
+  if(who === 'ava'){
+    const typing = document.createElement('div');
+    typing.className = 'msg msg-ava';
+    typing.innerHTML = `<div class="mavatar ava">A</div><div class="typing-b"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;
+    t.appendChild(typing);
+    t.scrollTop = t.scrollHeight;
+    return new Promise(res => {
+      const dur = Math.min(finalText.replace(/<[^>]*>/g,'').length * 16, 1600);
+      setTimeout(()=>{
+        t.removeChild(typing);
+        const m = document.createElement('div');
+        m.className='msg msg-ava';
+        m.style.opacity='0';m.style.transform='translateY(5px)';
+        m.innerHTML=`<div class="mavatar ava">A</div><div class="bubble bava">${finalText}</div>`;
+        t.appendChild(m);
+        t.scrollTop=t.scrollHeight;
+        requestAnimationFrame(()=>{m.style.transition='all .3s';m.style.opacity='1';m.style.transform='translateY(0)';});
+        res();
+      }, dur);
+    });
+  } else {
+    return new Promise(res=>{
+      const m = document.createElement('div');
+      m.className='msg msg-caller';
+      m.style.opacity='0';m.style.transform='translateY(5px)';
+      m.innerHTML=`<div class="mavatar caller">👤</div><div class="bubble bcaller">${finalText.replace(/\[NAME\]/g,name)}</div>`;
+      t.appendChild(m);
+      t.scrollTop=t.scrollHeight;
+      requestAnimationFrame(()=>{m.style.transition='all .3s';m.style.opacity='1';m.style.transform='translateY(0)';});
+      res();
+    });
+  }
+}
+
+// ── START CALL ─────────────────────────────────────────────────
+async function startCall(){
+  if(isRunning) return;
+  isRunning = true;
+  document.getElementById('call-btn').disabled = true;
+  document.getElementById('reset-btn').style.display = 'none';
+
+  const name = document.getElementById('f-name').value.trim() || 'the caller';
+  const neg  = document.getElementById('f-neg').value;
+  const prop = document.getElementById('f-prop').value;
+  const sc   = SCENARIOS[curScenario];
+
+  // Ringing
+  document.getElementById('scr-idle').style.display='none';
+  document.getElementById('scr-ring').style.display='flex';
+  document.getElementById('phone').classList.add('ringing');
+  await sleep(2000);
+
+  // Active
+  document.getElementById('scr-ring').style.display='none';
+  document.getElementById('scr-active').style.display='flex';
+  secs=0;
+  timerInt=setInterval(()=>{
+    secs++;
+    const m=Math.floor(secs/60).toString().padStart(2,'0');
+    const s=(secs%60).toString().padStart(2,'0');
+    document.getElementById('timer').textContent=`Active call · ${m}:${s}`;
+  },1000);
+
+  // Run steps
+  let prevDelay = 0;
+  for(const step of sc.steps(name, prop, neg)){
+    await sleep(step.delay - prevDelay);
+    prevDelay = step.delay;
+
+    // CRM actions
+    if(step.crm === 'check'){
+      document.getElementById('crm-card').classList.add('active');
+      document.getElementById('crm-status').textContent='Connected';
+      document.getElementById('crm-caller').textContent=name;
+      document.getElementById('crm-caller').classList.add('filled');
+      document.getElementById('crm-prop').textContent=prop;
+      document.getElementById('crm-prop').classList.add('filled');
+    }
+    if(step.crm === 'complaint'){
+      document.getElementById('crm-card').classList.add('active');
+      document.getElementById('crm-status').textContent='RightsGuard';
+      document.getElementById('crm-caller').textContent=name;
+      document.getElementById('crm-caller').classList.add('filled');
+      document.getElementById('crm-prop').textContent='RightsGuard escalation';
+      document.getElementById('crm-prop').classList.add('filled');
+      document.getElementById('crm-avail').textContent='Case RG-2026-0089 created';
+      document.getElementById('crm-avail').classList.add('filled');
+    }
+    if(step.crmAvail){
+      document.getElementById('crm-avail').textContent='Slots available: Sat 10:30 · Tue 2pm';
+      document.getElementById('crm-avail').classList.add('filled');
+    }
+    if(step.booking){
+      const bookText = curScenario===4 ? 'Complaint case — RG-2026-0089' :
+        curScenario===3 ? `Valuation confirmed — Wed 11:00am · ${neg}` :
+        curScenario===2 ? `Lettings viewing — Thu 3:00pm · ${neg}` :
+        `Viewing confirmed — Sat 10:30am · ${neg}`;
+      document.getElementById('crm-booking').textContent=bookText;
+      document.getElementById('crm-booking').classList.add('booked');
+    }
+
+    // Stripe
+    if(step.stripe && sc.stripe){
+      document.getElementById('stripe-card').classList.add('active');
+      document.getElementById('stripe-status').textContent='Active';
+      document.getElementById('stripe-amount').textContent=sc.stripe.amount;
+      document.getElementById('stripe-desc').textContent=sc.stripe.desc;
+      document.getElementById('stripe-link-text').textContent=`pay.stripe.com/hartley-${rand()}`;
+    }
+
+    // SMS
+    if(step.sms){
+      document.getElementById('sms-card').classList.add('show');
+      document.getElementById('sms-body').innerHTML=sc.smsBuilder(name, prop, neg);
+    }
+
+    // Events
+    if(step.ev) fireEv(step.ev);
+    if(step.ev2) fireEv(step.ev2);
+    if(step.ev3) fireEv(step.ev3);
+
+    await addMsg(step.who, step.text, name);
+
+    if(step.end){
+      await sleep(1000);
+      endCall(name, prop, sc);
+      break;
+    }
+  }
+}
+
+// ── END CALL ───────────────────────────────────────────────────
+async function endCall(name, prop, sc){
+  clearInterval(timerInt);
+  if(!name){
+    name = document.getElementById('f-name').value.trim()||'the caller';
+    prop = document.getElementById('f-prop').value;
+    sc   = SCENARIOS[curScenario];
+  }
+  document.getElementById('phone').classList.remove('ringing');
+  document.getElementById('scr-active').style.display='none';
+  document.getElementById('scr-done').style.display='flex';
+  fireEv('ev7');
+
+  const items = curScenario===3
+    ? sc.doneItems(name, prop)
+    : curScenario===4
+    ? sc.doneItems(name)
+    : sc.doneItems(name, prop);
+
+  const cont = document.getElementById('done-items');
+  cont.innerHTML='';
+  items.forEach((item,i)=>{
+    const el=document.createElement('div');
+    el.className='di';el.style.opacity='0';el.style.transform='translateX(-6px)';
+    el.innerHTML=`<span class="di-icon">${item.icon}</span><span>${item.text}</span>`;
+    cont.appendChild(el);
+    setTimeout(()=>{el.style.transition='all .3s ease';el.style.opacity='1';el.style.transform='translateX(0)';},i*130+200);
+  });
+
+  document.getElementById('reset-btn').style.display='block';
+}
+
+// ── RESET ──────────────────────────────────────────────────────
+function resetDemo(){
+  isRunning=false;
+  clearInterval(timerInt);
+  secs=0;
+
+  document.getElementById('scr-idle').style.display='flex';
+  document.getElementById('scr-ring').style.display='none';
+  document.getElementById('scr-active').style.display='none';
+  document.getElementById('scr-done').style.display='none';
+  document.getElementById('transcript').innerHTML='';
+  document.getElementById('timer').textContent='Active call · 00:00';
+  document.getElementById('phone').classList.remove('ringing');
+
+  // Reset CRM
+  document.getElementById('crm-card').classList.remove('active');
+  document.getElementById('crm-status').textContent='Standby';
+  ['crm-caller','crm-prop','crm-avail','crm-booking'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.textContent='—';el.classList.remove('filled','booked');
+  });
+
+  // Reset Stripe
+  document.getElementById('stripe-card').classList.remove('active');
+  document.getElementById('stripe-status').textContent='Standby';
+  document.getElementById('stripe-amount').textContent='£0.00';
+  document.getElementById('stripe-desc').textContent='Awaiting booking confirmation';
+  document.getElementById('stripe-link-text').textContent='Payment link will appear here';
+
+  // Reset SMS
+  document.getElementById('sms-card').classList.remove('show');
+
+  // Reset events
+  ['ev1','ev2','ev3','ev4','ev5','ev6','ev7'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.remove('fired');
+    el.querySelector('.ev-time').textContent='—';
+  });
+
+  document.getElementById('call-btn').disabled=false;
+  document.getElementById('reset-btn').style.display='none';
+  document.getElementById('f-name').value='Sarah Chen';
+}
+
+// Clock
+function updateClock(){
+  const n=new Date();
+  document.getElementById('ptime').textContent=`${n.getHours()}:${n.getMinutes().toString().padStart(2,'0')}`;
+}
+updateClock();
+setInterval(updateClock,30000);
+</script>
+</body>
+</html>
